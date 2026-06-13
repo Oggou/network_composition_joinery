@@ -1,0 +1,78 @@
+# E1 Port-Format Experiment — all run parameters. No constants buried in code.
+
+arms: [A, B, Bp, C]            # free, canonical-boring, shared-init, phase
+arm_seeds: [0, 1, 2, 3, 4]     # per-arm seeds for parts (L, R)
+monolith_seeds: [0, 1, 2, 3, 4]
+data_seed: 777                 # 50/50 pair split; fixed across arms and seeds
+eval_seed: 12345               # fixed eval batch for the seam-SQS probe
+calib_seed: 777                # K-pair calibration draw from the train half
+
+task:
+  modulus: 97                  # f=(a*b)%p, g=(c*c)%p, h=g(f)
+  train_frac: 0.5
+
+boundary:
+  d_b: 64                      # seam carries one 64-dim vector
+  noise_std: 0.1               # N(0,0.1^2) added AFTER port op, solo training only
+
+partL:                         # E0 transformer recipe at 2 layers
+  n_layers: 2
+  d_model: 128
+  n_heads: 4
+  mlp_ratio: 4
+  seq_len: 2
+
+partR:                         # MLP 64 -> 256 -> 256 -> 97
+  hidden: [256, 256]
+
+monolith:                      # transformer, 3 layers
+  n_layers: 3
+  d_model: 128
+  n_heads: 4
+  mlp_ratio: 4
+  seq_len: 2
+
+port:
+  B_seed: 4242                 # frozen orthonormal P (QR of seeded Gaussian), shared L/R
+  whiten_momentum: 0.1
+  whiten_eps: 1.0e-5
+  phase_bands: 32              # 64 = 32 bands of 2D
+  phase_theta_base: 10000.0    # theta_i = base^(-2i/64), i = 0..31
+  phase_eps: 1.0e-8            # L2-normalize stability
+
+shared_init:                   # Arm B' autoencoder
+  ae_code_dim: 64
+  ae_steps: 10000
+  ae_lr: 1.0e-3
+  ae_seed: 0                   # one shared artifact, reused for all B' seeds
+
+calibration:
+  k_pairs: 512
+  steps: 2000
+  lr: 1.0e-3
+  batch: 128
+  eval_every: 25               # cadence for tracking composed accuracy (stitch cost)
+
+train:                         # solo + monolith recipe
+  lr: 1.0e-3
+  weight_decay: 1.0
+  max_steps: 30000
+  target_test_acc: 0.99        # stop at TEST accuracy >= 99% (grokked) or max_steps
+  target_train_acc: 0.99       # used only to distinguish grokked vs memorized
+  time_limit_min: 20           # per-run wall-clock guard
+  acc_every: 50                # steps between accuracy checks / stop tests
+
+probe:
+  n_examples: 2048             # fixed seam-SQS eval batch (from the eval half)
+  microbatch: 64
+
+decision:
+  rr_strong: 0.95
+  rr_viable: 0.85
+  rr_marginal: 0.70
+  c_vs_a_cost_frac: 0.5        # C passes A at <=50% of A's stitch cost
+  c_vs_b_sigma: 3.0            # mean(C)-mean(B) >= 3 * pooled std
+  c_vs_b_cost_frac: 0.5        # OR |mean diff| < 1 std with C cost <= 50% of B's
+
+paths:
+  results_root: results/e1

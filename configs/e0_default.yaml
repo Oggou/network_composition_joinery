@@ -1,0 +1,46 @@
+# E0 Seam-Existence Probe — all run parameters. No constants buried in code.
+
+model_seeds: [0, 1, 2, 3, 4]   # models trained with these seeds
+data_seed: 0                   # train/test split (fixed across model seeds)
+eval_batch_seed: 12345         # fixed evaluation batch (pre-registered)
+partition_seed: 0              # random-null partition draws
+n_random_partitions: 20        # random partitions per natural partition
+
+task:
+  modulus: 97                  # a*b mod 97, a,b in [0, 96], full cross
+  train_frac: 0.5              # 50/50 train/test split
+
+eval:
+  n_examples: 2048             # fixed evaluation batch size
+  microbatch: 64               # backward-hook microbatch (halved if it OOMs)
+
+transformer:
+  d_model: 128
+  n_heads: 4
+  n_layers: 4
+  mlp_ratio: 4                 # d_mlp = 512
+  seq_len: 2                   # tokens [a, b]
+
+mlp:
+  n_layers: 4
+  width: 512
+
+bottleneck:                    # E0-b induced seam (only used by run_e0b.py)
+  interface_after_block: 2     # layer-2/layer-3 interface = after the 2nd block
+  dim: 64
+  momentum: 0.1
+  eps: 1.0e-5
+
+train:
+  lr: 1.0e-3
+  weight_decay: 1.0
+  max_steps: 30000
+  target_train_acc: 0.99
+  time_limit_min: 20           # per-run wall-clock guard
+
+decision:                      # pre-registered decision rule
+  sqs_pass_threshold: 0.3      # any natural partition, gradient-based
+  ratio_threshold: 2.0         # mean natural SQS >= 2x mean random SQS
+
+paths:
+  results_root: results/e0

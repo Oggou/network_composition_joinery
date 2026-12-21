@@ -1,0 +1,5 @@
+model,covariance_type,partition_type,mean_SQS,std_SQS
+e0b_transformer,activation,natural,-0.039084081347148976,0.1638128877997192
+e0b_transformer,activation,random,-0.008568222087283715,0.12700969361227774
+e0b_transformer,gradient,natural,0.037319184280556646,0.12228221298621764
+e0b_transformer,gradient,random,-0.025995300944394603,0.07204697271980105

@@ -4,6 +4,19 @@ The left network learns modular multiplication. The right network learns to squa
 
 For a concrete example, take `a = 3`, `b = 4` and `p = 97`. The first part should represent 12. The second part should turn that representation into **47**, since 144 modulo 97 is 47. The experiment measures what happens when the two parts exchange hidden vectors.
 
+## What changed after fitting the interface
+
+Mean accuracy across five seeds per arm, calculated from the [20 runs](results/e1/raw_e1.csv).
+
+| Arm | Left task | Direct composition | Fitted interface |
+|---|---:|---:|---:|
+| A | 99.21% | 2.14% | 98.30% |
+| B | 99.17% | 2.01% | 67.04% |
+| Bp | 99.35% | 42.76% | 91.18% |
+| C | 2.28% | 2.55% | 12.79% |
+
+Arm A reached 98.30% with the fitted interface. Arm C already struggled on the left task. Its final score cannot isolate a problem at the join. The repository also includes [the monolithic baseline](results/e1/monolith.csv), [all arm summaries](results/e1/summary.csv) and the partition controls for [E0a](results/e0a/summary.csv) and [E0b](results/e0b/summary.csv).
+
 ## Follow the signal across the boundary
 
 - [tasks_e1.py](src/tasks_e1.py) builds the component tasks and held-out input pairs. Calibration pairs come from the training half.
